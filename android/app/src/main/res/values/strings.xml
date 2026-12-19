@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SalsaStage Pro</string>
+    <string name="title_activity_main">SalsaStage Pro</string>
+    <string name="package_name">com.salsastage.pro</string>
+    <string name="custom_url_scheme">com.salsastage.pro</string>
+</resources>

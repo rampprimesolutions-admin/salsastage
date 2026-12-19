@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0c10" />
+  <title>SalsaStage Pro v4.2.18</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --panel: #14161f;
+      --panel-2: #1c202c;
+      --border: #2c3244;
+      --text: #f3f5f9;
+      --muted: #9aa3b8;
+      --accent: #f59e0b;
+      --accent-2: #10b981;
+      --danger: #ef4444;
+      --blue: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.3px;
+    }
+
+    .badge {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+    }
+
+    .stats {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .check-pill input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.primary {
+      background: var(--accent-2);
+      color: #062116;
+      border-color: transparent;
+    }
+
+    button.amber {
+      background: var(--accent);
+      color: #1f1300;
+      border-color: transparent;
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    button.active-mode {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    #queue-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: rgba(245, 158, 11, 0.22);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.55);
+      font-size: 0.82rem;
+      color: #fde68a;
+    }
+
+    .queue-highlight {
+      background: #f59e0b;
+      color: #1a1000;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-right: 6px;
+      display: inline-block;
+    }
+
+    .folder-selected-tag {
+      font-size: 0.76rem;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 6px;
+      padding: 4px 8px;
+      margin-bottom: 8px;
+      word-break: break-all;
+    }
+
+    #range-agc-target {
+      accent-color: #10b981;
+    }
+
+    #range-agc-max-boost {
+      accent-color: #f59e0b;
+    }
+
+    #range-agc-max-cut {
+      accent-color: #38bdf8;
+    }
+
+    .agc-badge.boost {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .agc-badge.cut {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .vol-reset-btn {
+      padding: 5px 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    #prep-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 12, 16, 0.78);
+      z-index: 85;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    #prep-overlay.open {
+      display: flex;
+    }
+
+    .prep-box {
+      background: var(--panel);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 22px 34px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+    }
+
+    .prep-label {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .prep-count {
+      font-size: 3.2rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.1;
+      margin: 4px 0;
+    }
+
+    .prep-song {
+      font-size: 0.88rem;
+      color: var(--muted);
+      max-width: 320px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .prep-spinner {
+      display: none;
+      width: 40px;
+      height: 40px;
+      margin: 14px auto;
+      border: 4px solid rgba(245, 158, 11, 0.22);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: prep-spin 0.8s linear infinite;
+    }
+
+    @keyframes prep-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #prep-overlay.is-loading .prep-count,
+    #prep-overlay.is-loading .prep-actions,
+    #prep-overlay.is-loading #btn-prep-now,
+    #prep-overlay.is-loading #btn-prep-cancel {
+      display: none !important;
+    }
+
+    #prep-overlay.is-loading .prep-spinner {
+      display: block;
+    }
+
+    #queue-banner.visible {
+      display: flex;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    @media (max-width: 820px) {
+      main {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+    }
+
+    .lyrics-pane {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: #101218;
+      border-right: 1px solid var(--border);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Capa transparente para que doble clic/toque funcione incluso sobre PDF embebido */
+    .lyrics-gesture-layer {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Reloj digital tipo 7 segmentos verde cabecera */
+    .led-clock {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #050706;
+      border: 1px solid #193824;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 900;
+      font-size: 0.92rem;
+      letter-spacing: 1px;
+      color: #22ff66;
+      text-shadow: 0 0 8px rgba(34, 255, 102, 0.55);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .led-clock-ampm {
+      font-size: 0.65rem;
+      color: #4ade80;
+      opacity: 0.9;
+      margin-left: 2px;
+    }
+
+    .lyrics-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 10px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .lyrics-title-wrap {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .lyrics-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .lyrics-controls button {
+      padding: 5px 8px;
+      font-size: 0.76rem;
+    }
+
+    #lyrics-scroll {
+      position: relative;
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      line-height: 1.55;
+      font-size: 1.05rem;
+      scroll-behavior: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #3b4254 #101218;
+    }
+
+    #lyrics-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    #lyrics-scroll::-webkit-scrollbar-track {
+      background: #101218;
+    }
+
+    #lyrics-scroll::-webkit-scrollbar-thumb {
+      background: #3b4254;
+      border-radius: 999px;
+    }
+
+    #lyrics-scroll::-webkit-scrollbar-thumb:hover {
+      background: #f59e0b;
+    }
+
+    .lyrics-empty {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      padding: 20px;
+      gap: 8px;
+    }
+
+    .lyrics-text {
+      white-space: pre-wrap;
+      user-select: text;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .pdf-page-box {
+      background: #1a1e29;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pdf-page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .pdf-page-text {
+      white-space: pre-wrap;
+      user-select: text;
+      font-size: 1em;
+      color: var(--text);
+    }
+
+    #btn-exit-lyrics-fs {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 45;
+      background: rgba(245, 158, 11, 0.95);
+      color: #191000;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    body.lyrics-fullscreen header,
+    body.lyrics-fullscreen #queue-banner,
+    body.lyrics-fullscreen .console-pane {
+      display: none !important;
+    }
+
+    body.lyrics-fullscreen main {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    body.lyrics-fullscreen .lyrics-pane {
+      width: 100%;
+      height: 100%;
+      border-right: none;
+    }
+
+    body.lyrics-fullscreen #btn-exit-lyrics-fs {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .console-pane {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg);
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .now-playing-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .track-artist {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .track-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .track-pdf-tag {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .meter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .meter-bars {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .meter-track {
+      height: 6px;
+      background: #090a0d;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent), var(--danger));
+      transition: width 0.05s linear;
+    }
+
+    .agc-badge {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .seek-wrap {
+      margin-top: 8px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .dsp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .dsp-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .dsp-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .dsp-value {
+      color: var(--text);
+    }
+
+    .dsp-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .dsp-btns button {
+      padding: 6px 4px;
+      font-size: 0.76rem;
+    }
+
+    .agc-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .vol-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+
+    .vol-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .vol-controls button {
+      padding: 5px 9px;
+      font-size: 0.76rem;
+    }
+
+    #lyrics-scroll.pdf-mode {
+      overflow: hidden !important;
+      padding: 0 !important;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #lyrics-scroll.pdf-mode #lyrics-content {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      max-width: 100% !important;
+      margin: 0 !important;
+      display: flex !important;
+      flex-direction: column;
+    }
+
+    .pdf-dblclick-guard {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .pdf-embed-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #ffffff;
+      display: block;
+    }
+
+    /* En modo pantalla completa de letra, el contenido ocupa todo el ancho disponible */
+    body.lyrics-fullscreen #lyrics-scroll {
+      padding: 8px 12px;
+    }
+
+    body.lyrics-fullscreen #lyrics-scroll.pdf-mode {
+      padding: 0 !important;
+    }
+
+    body.lyrics-fullscreen .lyrics-text,
+    body.lyrics-fullscreen .pdf-page-box {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+
+    .transport-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .transport-grid button {
+      padding: 12px 8px;
+      font-size: 0.92rem;
+    }
+
+    .voice-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+    }
+
+    .voice-grid button {
+      padding: 11px 8px;
+      font-size: 0.84rem;
+    }
+
+    .voice-status {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .repo-section {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .repo-section-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+    }
+
+    .list-filter-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .list-filter-btn {
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .list-filter-btn.active {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .song-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 7px;
+    }
+
+    .song-item-info {
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .song-item-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .song-item-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .agc-field {
+      margin-bottom: 12px;
+    }
+
+    .agc-field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+
+    .search-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .search-clear-btn {
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .list-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .list-sort-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .list-sort-btn {
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      border-radius: 7px;
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .list-sort-btn.active {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+
+    @keyframes dsp-blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .dsp-value.is-orig {
+      color: #6ee7b7;
+    }
+
+    .dsp-value.is-shifted {
+      color: #fdba74;
+      animation: dsp-blink 0.9s infinite;
+    }
+
+    .dsp-btns button.dsp-orig-active {
+      background: rgba(16, 185, 129, 0.22);
+      color: #a7f3d0;
+      border-color: #34d399;
+    }
+
+    .dsp-btns button.dsp-shift-active {
+      background: rgba(245, 158, 11, 0.32);
+      color: #ffedd5;
+      border-color: #fb923c;
+      animation: dsp-blink 0.9s infinite;
+    }
+
+    .pdf-seamless-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      background: #ffffff;
+    }
+
+    .pdf-seamless-stack .pdf-render-canvas {
+      border-radius: 0 !important;
+      margin: 0 !important;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <span>SalsaStage PRO</span>
+        <span class="badge">v4.2</span>
+        <span id="repo-stats" class="stats">0 Pistas | 0 Letras</span>
+      </div>
+
+      <div class="header-actions">
+        <div id="digital-led-clock" class="led-clock" aria-label="Reloj digital" title="Hora actual">
+          <span id="led-time-main">12:00:00</span>
+          <span id="led-time-ampm" class="led-clock-ampm">PM</span>
+        </div>
+        <label class="check-pill" title="Reproducir automáticamente el siguiente tema">
+          <input type="checkbox" id="chk-autoplay" checked />
+          <span>Auto-Play</span>
+        </label>
+
+        <label class="check-pill" title="Elegir temas al azar sin repetir hasta agotar el repertorio">
+          <input type="checkbox" id="chk-shuffle" />
+          <span>Aleatorio</span>
+        </label>
+
+        <button id="btn-open-repo" type="button">Repertorio</button>
+        <button id="btn-fullscreen" type="button" title="Pantalla completa de la app">⛶</button>
+      </div>
+    </header>
+
+    <div id="queue-banner">
+      <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-width:0; flex:1;">
+        <label class="check-pill" style="padding: 3px 7px; background: rgba(11,12,16,0.55);" title="Activar o pausar ejecución automática/manual de cola">
+          <input type="checkbox" id="chk-queue-enabled" checked />
+          <span>Cola Activa</span>
+        </label>
+        <button id="btn-play-next-queue" class="queue-highlight" type="button" style="border:none; cursor:pointer;" title="Reproducir ahora la siguiente canción de la cola">Siguiente en cola (0):</button>
+        <span id="queue-list-names" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">vacía</span>
+      </div>
+      <button id="btn-clear-queue" type="button">Limpiar cola</button>
+    </div>
+
+    <main>
+      <section class="lyrics-pane" id="lyrics-pane" aria-label="Visor de letras">
+        <div class="lyrics-toolbar">
+          <div class="lyrics-title-wrap" id="lyrics-header-title">Letra / Partitura</div>
+          <div class="lyrics-controls">
+            <button id="btn-scroll-up" type="button" title="Subir">▲</button>
+            <button id="btn-scroll-down" type="button" title="Bajar">▼</button>
+            <button id="btn-auto-scroll" type="button" title="Desplazamiento automático">↓ Auto</button>
+            <button id="btn-font-dec" type="button" title="Reducir tamaño">A-</button>
+            <button id="btn-font-reset" type="button" title="Tamaño predeterminado (17px)">17px</button>
+            <button id="btn-font-inc" type="button" title="Aumentar tamaño">A+</button>
+          </div>
+        </div>
+
+        <div id="lyrics-scroll">
+          <div id="lyrics-empty" class="lyrics-empty">
+            <div>Carga tu carpeta de pistas y letras desde <strong>Repertorio</strong> o activa el <strong>Modo Demo</strong>.</div>
+            <div style="font-size: 0.82rem;">Doble toque o doble clic aquí expande la letra a pantalla completa.</div>
+          </div>
+          <div id="lyrics-content" class="lyrics-text" style="display: none;"></div>
+        </div>
+      </section>
+
+      <aside class="console-pane" aria-label="Consola de reproducción">
+        <div class="card">
+          <div class="now-playing-top">
+            <div>
+              <div id="np-artist" class="track-artist">SIN PISTA CARGADA</div>
+              <div id="np-title" class="track-title">Selecciona o pide un tema</div>
+              <div id="np-pdf" class="track-pdf-tag">PDF: —</div>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <button id="btn-random-now" type="button" title="Cargar tema aleatorio ahora">🎲</button>
+              <button id="btn-open-list" type="button">☰ Lista</button>
+            </div>
+          </div>
+
+          <div class="meter-row">
+            <div class="meter-bars">
+              <div class="meter-track"><div id="meter-l" class="meter-fill"></div></div>
+              <div class="meter-track"><div id="meter-r" class="meter-fill"></div></div>
+            </div>
+            <span id="agc-badge" class="agc-badge">AGC: 0.0 dB</span>
+          </div>
+
+          <div class="seek-wrap">
+            <input id="seek-bar" type="range" min="0" max="1000" value="0" step="1" />
+            <div class="time-row">
+              <span id="time-current">00:00</span>
+              <span id="dsp-mode-label">BIT-PERFECT</span>
+              <span id="time-total">00:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card agc-bar">
+          <label class="check-pill" style="padding: 4px 8px;">
+            <input type="checkbox" id="chk-agc" checked />
+            <span>AGC</span>
+          </label>
+          <span id="agc-summary" style="font-size: 0.73rem; color: var(--muted);">Ideal -14 dBFS | +9/-9 dB</span>
+          <div style="display:flex; gap:5px;">
+            <button id="btn-open-eq" type="button" style="padding: 5px 8px; font-size: 0.76rem;">🎛️ EQ 5B</button>
+            <button id="btn-open-agc" type="button" style="padding: 5px 8px; font-size: 0.76rem;">Ajustar</button>
+          </div>
+        </div>
+
+        <div class="card vol-bar">
+          <button id="btn-vol-reset-word" class="vol-reset-btn" type="button" title="Volver inmediatamente al 100%">VOL <span id="vol-label" style="color: var(--accent);">100%</span></button>
+          <div class="vol-controls">
+            <button id="btn-vol-down" type="button" title="Bajar volumen">🔉 -10%</button>
+            <button id="btn-vol-up" type="button" title="Subir volumen">🔊 +10%</button>
+            <button id="btn-vol-duck" type="button" title="Atenuar al 15% para hablar al público">🎙️ Atenuar</button>
+            <button id="btn-vol-mute" type="button" title="Silenciar por completo">🔇 Mute</button>
+          </div>
+        </div>
+
+        <div class="dsp-grid">
+          <div class="dsp-box">
+            <div class="dsp-label">
+              <span>TONO</span>
+              <span id="pitch-label" class="dsp-value">ORIG (0)</span>
+            </div>
+            <div class="dsp-btns">
+              <button id="btn-pitch-down" type="button">- ½</button>
+              <button id="btn-pitch-reset" type="button">ORIG</button>
+              <button id="btn-pitch-up" type="button">+ ½</button>
+            </div>
+          </div>
+
+          <div class="dsp-box">
+            <div class="dsp-label">
+              <span>TEMPO BPM</span>
+              <span id="tempo-label" class="dsp-value">100%</span>
+            </div>
+            <div class="dsp-btns">
+              <button id="btn-tempo-down" type="button">- 2%</button>
+              <button id="btn-tempo-reset" type="button">100%</button>
+              <button id="btn-tempo-up" type="button">+ 2%</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="transport-grid">
+          <button id="btn-play" class="primary" type="button">▶ PLAY</button>
+          <button id="btn-pause" type="button">⏸ PAUSA</button>
+          <button id="btn-stop" class="danger" type="button">⏹ STOP</button>
+        </div>
+
+        <div class="voice-grid">
+          <button id="btn-voice" class="amber" type="button">🎤 ESCUCHAR VOZ</button>
+          <button id="btn-handsfree" type="button">MANOS LIBRES: OFF</button>
+        </div>
+        <div id="voice-status" class="voice-status">Listo para comandos de voz</div>
+      </aside>
+    </main>
+  </div>
+
+  <button id="btn-exit-lyrics-fs" type="button">⛶ Salir de Letra</button>
+
+  <input id="input-audio-folder" class="hidden-input" type="file" webkitdirectory directory multiple />
+  <input id="input-audio-files" class="hidden-input" type="file" multiple accept="audio/*,.wav,.mp3" />
+  <input id="input-pdf-folder" class="hidden-input" type="file" webkitdirectory directory multiple />
+  <input id="input-pdf-files" class="hidden-input" type="file" multiple accept="application/pdf,.pdf,.txt" />
+
+  <div id="modal-repo" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="repo-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="repo-modal-title">Configurar Repertorio</h2>
+        <button id="btn-close-repo" type="button">✕</button>
+      </div>
+
+      <div class="repo-section">
+        <div class="repo-section-top">
+          <span>1. Pistas de Audio (PISTAS: Artista - Canción.wav)</span>
+          <span id="modal-audio-count" class="stats">0</span>
+        </div>
+        <div id="audio-folder-label" class="folder-selected-tag">Carpeta: Ninguna seleccionada</div>
+        <div class="btn-row">
+          <button id="btn-pick-audio-folder" type="button">📁 Elegir Carpeta</button>
+          <button id="btn-pick-audio-files" type="button">🎵 Elegir WAV/MP3</button>
+        </div>
+      </div>
+
+      <div class="repo-section">
+        <div class="repo-section-top">
+          <span>2. Letras (TEMAS: PDF / TXT)</span>
+          <span id="modal-pdf-count" class="stats">0</span>
+        </div>
+        <div id="pdf-folder-label" class="folder-selected-tag">Carpeta: Ninguna seleccionada</div>
+        <div class="btn-row">
+          <button id="btn-pick-pdf-folder" type="button">📁 Elegir Carpeta</button>
+          <button id="btn-pick-pdf-files" type="button">📄 Elegir PDF/TXT</button>
+        </div>
+      </div>
+
+      <div class="btn-row" style="justify-content: space-between;">
+        <button id="btn-load-demo" class="amber" type="button">✨ Cargar Demo Salsa</button>
+        <button id="btn-done-repo" class="primary" type="button">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-list" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="list-modal-title">
+    <div class="modal" style="display:flex; flex-direction:column; overflow:hidden; padding:0;">
+      <div style="padding:14px 16px 10px 16px; background:var(--panel); border-bottom:1px solid var(--border); flex-shrink:0;">
+        <div class="modal-header" style="margin-bottom:8px;">
+          <h2 id="list-modal-title">Repertorio y Cola</h2>
+          <button id="btn-close-list" type="button">✕</button>
+        </div>
+        <div class="search-row">
+          <input id="search-songs" class="search-input" style="margin-bottom:0; flex:1;" type="text" placeholder="Buscar artista o canción..." />
+          <button id="btn-clear-search" class="search-clear-btn" type="button" title="Borrar búsqueda">✕</button>
+        </div>
+        <div class="list-meta-row">
+          <div class="list-filter-row" style="margin-top:0;" role="group" aria-label="Filtrar repertorio por letra">
+            <button id="filter-all" class="list-filter-btn active" type="button" data-filter="all">Todos (<span id="count-all">0</span>)</button>
+            <button id="filter-with-pdf" class="list-filter-btn" type="button" data-filter="with-pdf">Con letra (<span id="count-with-pdf">0</span>)</button>
+            <button id="filter-no-pdf" class="list-filter-btn" type="button" data-filter="no-pdf">Sin letra (<span id="count-no-pdf">0</span>)</button>
+          </div>
+          <div class="list-sort-row" role="group" aria-label="Ordenar repertorio">
+            <button id="sort-artist" class="list-sort-btn" type="button" data-sort="artist">A-Z Artista</button>
+            <button id="sort-title" class="list-sort-btn" type="button" data-sort="title">A-Z Tema</button>
+          </div>
+        </div>
+      </div>
+      <div id="song-list-container" style="flex:1; overflow-y:auto; padding:12px 16px 16px 16px;"></div>
+    </div>
+  </div>
+
+  <div id="modal-agc" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="agc-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="agc-modal-title">Ajustes AGC Nivelador</h2>
+        <button id="btn-close-agc" type="button">✕</button>
+      </div>
+
+      <div class="agc-field">
+        <label><span style="color:#10b981;">● Nivel Ideal (RMS)</span><span id="val-agc-target" style="color:#10b981;">-14 dBFS</span></label>
+        <input id="range-agc-target" type="range" min="-24" max="-8" value="-14" step="1" />
+      </div>
+
+      <div class="agc-field">
+        <label><span style="color:#f59e0b;">● Refuerzo Máximo (Subir si está bajo)</span><span id="val-agc-max-boost" style="color:#f59e0b;">+9 dB</span></label>
+        <input id="range-agc-max-boost" type="range" min="0" max="15" value="9" step="1" />
+      </div>
+
+      <div class="agc-field">
+        <label><span style="color:#38bdf8;">● Atenuación Máxima (Bajar si está alto)</span><span id="val-agc-max-cut" style="color:#38bdf8;">-9 dB</span></label>
+        <input id="range-agc-max-cut" type="range" min="-15" max="0" value="-9" step="1" />
+      </div>
+
+      <div class="btn-row" style="justify-content: space-between;">
+        <button id="btn-reset-agc" type="button">Predeterminado</button>
+        <button id="btn-save-agc" class="primary" type="button">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-eq" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="eq-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="eq-modal-title">🎛️ Ecualizador Gráfico de 5 Bandas</h2>
+        <button id="btn-close-eq" type="button">✕</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <label class="check-pill" style="padding: 5px 10px;">
+          <input type="checkbox" id="chk-eq-enabled" />
+          <span>Ecualizador Activo</span>
+        </label>
+        <span style="font-size:0.76rem; color:var(--muted);">Rango: -12 dB a +12 dB</span>
+      </div>
+
+      <div class="agc-field">
+        <label><span style="color:#f59e0b;">● Graves / Sub-Bass (60 Hz — Tumbao / Bombo)</span><span id="val-eq-0" style="color:#f59e0b;">0 dB</span></label>
+        <input id="range-eq-0" type="range" min="-12" max="12" value="0" step="1" />
+      </div>
+
+      <div class="agc-field">
+        <label><span style="color:#10b981;">● Graves-Medios (230 Hz — Cuerpo / Congas)</span><span id="val-eq-1" style="color:#10b981;">0 dB</span></label>
+        <input id="range-eq-1" type="range" min="-12" max="12" value="0" step="1" />
+      </div>
+
+      <div class="agc-field">
+        <label><span style="color:#38bdf8;">● Medios (910 Hz — Piano / Voz)</span><span id="val-eq-2" style="color:#38bdf8;">0 dB</span></label>
+        <input id="range-eq-2" type="range" min="-12" max="12" value="0" step="1" />
+      </div>
+
+      <div class="agc-field">
+        <label><span style="color:#a78bfa;">● Presencia (3.6 kHz — Metales / Trompetas)</span><span id="val-eq-3" style="color:#a78bfa;">0 dB</span></label>
+        <input id="range-eq-3" type="range" min="-12" max="12" value="0" step="1" />
+      </div>
+
+      <div class="agc-field">
+        <label><span style="color:#f472b6;">● Brillo / Treble (14 kHz — Campana / Güiro)</span><span id="val-eq-4" style="color:#f472b6;">0 dB</span></label>
+        <input id="range-eq-4" type="range" min="-12" max="12" value="0" step="1" />
+      </div>
+
+      <div class="btn-row" style="justify-content: space-between; margin-top: 10px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="btn-eq-flat" type="button">Plano (0 dB)</button>
+          <button id="btn-eq-salsa" type="button">🎺 Preset Salsa</button>
+          <button id="btn-eq-voice" type="button">🎤 Claridad Voz</button>
+        </div>
+        <button id="btn-done-eq" class="primary" type="button">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="prep-overlay" aria-live="polite" style="pointer-events: auto;">
+    <div class="prep-box">
+      <div id="prep-label" class="prep-label">Prepárate...</div>
+      <div class="prep-spinner" aria-hidden="true"></div>
+      <div id="prep-count" class="prep-count">5</div>
+      <div id="prep-song" class="prep-song">—</div>
+      <div class="prep-actions" style="display:flex; gap:8px; justify-content:center; margin-top:12px;">
+        <button id="btn-prep-now" class="primary" type="button">Entrar Ya</button>
+        <button id="btn-prep-cancel" class="danger" type="button">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="app.min.js"></script>
+</body>
+</html>
