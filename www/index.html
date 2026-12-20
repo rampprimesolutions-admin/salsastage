@@ -1008,7 +1008,7 @@
           <span>Auto-Play</span>
         </label>
 
-        <label class="check-pill" title="Elegir temas al azar sin repetir hasta agotar el repertorio">
+        <label class="check-pill" title="Elegir temas al azar (sin repetir) hasta agotar el repertorio">
           <input type="checkbox" id="chk-shuffle" />
           <span>Aleatorio</span>
         </label>
@@ -1092,7 +1092,7 @@
           </label>
           <span id="agc-summary" style="font-size: 0.73rem; color: var(--muted);">Ideal -14 dBFS | +9/-9 dB</span>
           <div style="display:flex; gap:5px;">
-            <button id="btn-open-eq" type="button" style="padding: 5px 8px; font-size: 0.76rem;">🎛️ EQ 5B</button>
+            <button id="btn-open-eq" type="button" style="padding: 5px 8px; font-size: 0.76rem;">🎛️ EQ</button>
             <button id="btn-open-agc" type="button" style="padding: 5px 8px; font-size: 0.76rem;">Ajustar</button>
           </div>
         </div>
@@ -1114,9 +1114,9 @@
               <span id="pitch-label" class="dsp-value">ORIG (0)</span>
             </div>
             <div class="dsp-btns">
-              <button id="btn-pitch-down" type="button">- ½</button>
+              <button id="btn-pitch-down" type="button">♭</button>
               <button id="btn-pitch-reset" type="button">ORIG</button>
-              <button id="btn-pitch-up" type="button">+ ½</button>
+              <button id="btn-pitch-up" type="button">♯</button>
             </div>
           </div>
 
@@ -1126,9 +1126,9 @@
               <span id="tempo-label" class="dsp-value">100%</span>
             </div>
             <div class="dsp-btns">
-              <button id="btn-tempo-down" type="button">- 2%</button>
+              <button id="btn-tempo-down" type="button">-2%</button>
               <button id="btn-tempo-reset" type="button">100%</button>
-              <button id="btn-tempo-up" type="button">+ 2%</button>
+              <button id="btn-tempo-up" type="button">+2%</button>
             </div>
           </div>
         </div>
@@ -1265,27 +1265,27 @@
       </div>
 
       <div class="agc-field">
-        <label><span style="color:#f59e0b;">● Graves / Sub-Bass (60 Hz — Tumbao / Bombo)</span><span id="val-eq-0" style="color:#f59e0b;">0 dB</span></label>
+        <label><span style="color:#f59e0b;">● Graves / Sub-Bass (60Hz — Tumbao / Bombo)</span><span id="val-eq-0" style="color:#f59e0b;">0 dB</span></label>
         <input id="range-eq-0" type="range" min="-12" max="12" value="0" step="1" />
       </div>
 
       <div class="agc-field">
-        <label><span style="color:#10b981;">● Graves-Medios (230 Hz — Cuerpo / Congas)</span><span id="val-eq-1" style="color:#10b981;">0 dB</span></label>
+        <label><span style="color:#10b981;">● Graves-Medios (230Hz — Cuerpo / Congas)</span><span id="val-eq-1" style="color:#10b981;">0 dB</span></label>
         <input id="range-eq-1" type="range" min="-12" max="12" value="0" step="1" />
       </div>
 
       <div class="agc-field">
-        <label><span style="color:#38bdf8;">● Medios (910 Hz — Piano / Voz)</span><span id="val-eq-2" style="color:#38bdf8;">0 dB</span></label>
+        <label><span style="color:#38bdf8;">● Medios (910Hz — Piano / Voz)</span><span id="val-eq-2" style="color:#38bdf8;">0 dB</span></label>
         <input id="range-eq-2" type="range" min="-12" max="12" value="0" step="1" />
       </div>
 
       <div class="agc-field">
-        <label><span style="color:#a78bfa;">● Presencia (3.6 kHz — Metales / Trompetas)</span><span id="val-eq-3" style="color:#a78bfa;">0 dB</span></label>
+        <label><span style="color:#a78bfa;">● Presencia (3.6kHz — Metales / Trompetas)</span><span id="val-eq-3" style="color:#a78bfa;">0 dB</span></label>
         <input id="range-eq-3" type="range" min="-12" max="12" value="0" step="1" />
       </div>
 
       <div class="agc-field">
-        <label><span style="color:#f472b6;">● Brillo / Treble (14 kHz — Campana / Güiro)</span><span id="val-eq-4" style="color:#f472b6;">0 dB</span></label>
+        <label><span style="color:#f472b6;">● Brillo / Treble (14kHz — Campana / Güiro)</span><span id="val-eq-4" style="color:#f472b6;">0 dB</span></label>
         <input id="range-eq-4" type="range" min="-12" max="12" value="0" step="1" />
       </div>
 
@@ -1307,7 +1307,7 @@
       <div id="prep-count" class="prep-count">5</div>
       <div id="prep-song" class="prep-song">—</div>
       <div class="prep-actions" style="display:flex; gap:8px; justify-content:center; margin-top:12px;">
-        <button id="btn-prep-now" class="primary" type="button">Entrar Ya</button>
+        <button id="btn-prep-now" class="primary" type="button">Entrar YA</button>
         <button id="btn-prep-cancel" class="danger" type="button">Cancelar</button>
       </div>
     </div>
