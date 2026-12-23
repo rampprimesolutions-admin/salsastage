@@ -1374,27 +1374,41 @@
   <script>
     window.onNativeVoiceResult = function (texto) {
       var status = document.getElementById("voice-status");
-      if (!texto) {
-        if (status) status.textContent = "No se escuchó orden (reintenta)";
-        return;
-      }
-      if (status) status.textContent = 'Escuché: "' + texto + '"';
+      var limpio = (texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   
-      var cmd = texto.toLowerCase().trim();
-      if (cmd.indexOf("pausa") !== -1) {
-        document.getElementById("btn-pause")?.click();
-      } else if (cmd.indexOf("siguiente") !== -1 || cmd.indexOf("pasa") !== -1) {
-        document.getElementById("btn-play-next-queue")?.click();
-      } else if (cmd.indexOf("sube tono") !== -1 || cmd.indexOf("medio tono arriba") !== -1) {
-        document.getElementById("btn-pitch-up")?.click();
-      } else if (cmd.indexOf("baja tono") !== -1 || cmd.indexOf("medio tono abajo") !== -1) {
-        document.getElementById("btn-pitch-down")?.click();
-      } else if (cmd.indexOf("tono original") !== -1 || cmd.indexOf("orig") !== -1) {
-        document.getElementById("btn-pitch-reset")?.click();
-      } else if (cmd.indexOf("deten") !== -1 || cmd.indexOf("stop") !== -1) {
-        document.getElementById("btn-stop")?.click();
+      if (status) {
+        status.textContent = limpio ? ('Escuché: "' + texto + '"') : "No se escuchó orden (reintenta)";
+      }
+      if (!limpio) return;
+  
+      function pulsar(ids) {
+        for (var i = 0; i < ids.length; i++) {
+          var el = document.getElementById(ids[i]);
+          if (el) {
+            el.click();
+            if (status) status.textContent = 'Ejecuté #' + ids[i] + ' por: "' + texto + '"';
+            return true;
+          }
+        }
+        if (status) status.textContent = 'Oí "' + texto + '", pero no hallé el botón';
+        return false;
+      }
+  
+      if (limpio.indexOf("paus") !== -1) {
+        pulsar(["btn-pause"]);
+      } else if (limpio.indexOf("siguient") !== -1 || limpio.indexOf("pasa") !== -1 || limpio.indexOf("otra") !== -1) {
+        pulsar(["btn-play-next-queue", "btn-next"]);
+      } else if (limpio.indexOf("sube") !== -1 && limpio.indexOf("tono") !== -1) {
+        pulsar(["btn-pitch-up"]);
+      } else if (limpio.indexOf("baja") !== -1 && limpio.indexOf("tono") !== -1) {
+        pulsar(["btn-pitch-down"]);
+      } else if (limpio.indexOf("original") !== -1 || limpio.indexOf("orig") !== -1) {
+        pulsar(["btn-pitch-reset"]);
+      } else if (limpio.indexOf("deten") !== -1 || limpio.indexOf("stop") !== -1 || limpio.indexOf("para") !== -1) {
+        pulsar(["btn-stop"]);
       }
     };
+  </script>
   
     window.addEventListener("DOMContentLoaded", function () {
       var btnVoice = document.getElementById("btn-voice");
