@@ -1371,6 +1371,42 @@
       });
   </script>
 
+  <script>
+    window.onNativeVoiceResult = function (texto) {
+      var status = document.getElementById("voice-status");
+      if (!texto) {
+        if (status) status.textContent = "No se escuchó orden (reintenta)";
+        return;
+      }
+      if (status) status.textContent = 'Escuché: "' + texto + '"';
+  
+      var cmd = texto.toLowerCase().trim();
+      if (cmd.indexOf("pausa") !== -1) {
+        document.getElementById("btn-pause")?.click();
+      } else if (cmd.indexOf("siguiente") !== -1 || cmd.indexOf("pasa") !== -1) {
+        document.getElementById("btn-play-next-queue")?.click();
+      } else if (cmd.indexOf("sube tono") !== -1 || cmd.indexOf("medio tono arriba") !== -1) {
+        document.getElementById("btn-pitch-up")?.click();
+      } else if (cmd.indexOf("baja tono") !== -1 || cmd.indexOf("medio tono abajo") !== -1) {
+        document.getElementById("btn-pitch-down")?.click();
+      } else if (cmd.indexOf("tono original") !== -1 || cmd.indexOf("orig") !== -1) {
+        document.getElementById("btn-pitch-reset")?.click();
+      } else if (cmd.indexOf("deten") !== -1 || cmd.indexOf("stop") !== -1) {
+        document.getElementById("btn-stop")?.click();
+      }
+    };
+  
+    window.addEventListener("DOMContentLoaded", function () {
+      var btnVoice = document.getElementById("btn-voice");
+      if (btnVoice && window.SalsaVoice && typeof window.SalsaVoice.iniciarEscucha === "function") {
+        btnVoice.addEventListener("click", function (ev) {
+          ev.stopImmediatePropagation();
+          window.SalsaVoice.iniciarEscucha();
+        }, true);
+      }
+    });
+  </script>
+
   <script src="app.min.js"></script>
 </body>
 </html>
