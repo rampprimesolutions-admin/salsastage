@@ -89,7 +89,7 @@ public class MainActivity extends BridgeActivity {
       @Override public void onError(int error) {
         escuchandoSilencio = false;
         enviarEstadoVoz(false);
-        enviarTextoAWeb("");
+        enviarErrorVoz(error);
       }
       @Override public void onResults(Bundle results) {
         escuchandoSilencio = false;
@@ -111,14 +111,23 @@ public class MainActivity extends BridgeActivity {
   });
 }
 
-private void enviarEstadoVoz(boolean escuchando) {
-  String js = "window.onNativeVoiceState && window.onNativeVoiceState(" + escuchando + ");";
-  runOnUiThread(() -> {
-    if (getBridge() != null && getBridge().getWebView() != null) {
-      getBridge().getWebView().evaluateJavascript(js, null);
-    }
-  });
-}
+  private void enviarEstadoVoz(boolean escuchando) {
+    String js = "window.onNativeVoiceState && window.onNativeVoiceState(" + escuchando + ");";
+    runOnUiThread(() -> {
+      if (getBridge() != null && getBridge().getWebView() != null) {
+        getBridge().getWebView().evaluateJavascript(js, null);
+      }
+    });
+  }
+  
+  private void enviarErrorVoz(int codigo) {
+    String js = "window.onNativeVoiceError && window.onNativeVoiceError(" + codigo + ");";
+    runOnUiThread(() -> {
+      if (getBridge() != null && getBridge().getWebView() != null) {
+        getBridge().getWebView().evaluateJavascript(js, null);
+      }
+    });
+  }
 
   public class PuenteVoz {
     @JavascriptInterface
