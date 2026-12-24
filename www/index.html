@@ -724,6 +724,25 @@
       font-size: 0.92rem;
     }
 
+    .voice-led {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: #555;
+      vertical-align: middle;
+    }
+    .voice-led.is-listening {
+      background: #ff2a2a;
+      box-shadow: 0 0 10px #ff2a2a;
+      animation: ledPulse 0.8s infinite alternate;
+    }
+    @keyframes ledPulse {
+      from { opacity: 0.35; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1.15); }
+    }
+
     .voice-grid {
       display: grid;
       grid-template-columns: 1.4fr 1fr;
@@ -1186,6 +1205,7 @@
           <button id="btn-voice" class="amber" type="button">🎤 ESCUCHAR VOZ</button>
           <button id="btn-handsfree" type="button">MANOS LIBRES: OFF</button>
         </div>
+        <span id="voice-led" class="voice-led" aria-hidden="true"></span>
         <div id="voice-status" class="voice-status">Listo para comandos de voz</div>
       </aside>
     </main>
@@ -1560,6 +1580,55 @@
         }, true);
       }
     });
+  </script>
+
+  <script>
+    window.onNativeVoiceState = function (escuchando) {
+      var led = document.getElementById("voice-led");
+      var status = document.getElementById("voice-status");
+      if (led) led.classList.toggle("is-listening", Boolean(escuchando));
+      if (status && escuchando) status.textContent = "Escuchando en silencio...";
+    };
+  
+    window.onNativeVoiceResult = function (texto) {
+      window.onNativeVoiceState(false);
+      var status = document.getElementById("voice-status");
+      var limpio = (texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  
+      if (status) {
+        status.textContent = limpio ? ('Escuché: "' + texto + '"') : "No se escuchó orden (reintenta)";
+      }
+      if (!limpio) return;
+  
+      function pulsar(ids) {
+        for (var i = 0; i < ids.length; i++) {
+          var el = document.getElementById(ids[i]);
+          if (el) {
+            el.click();
+            return true;
+          }
+        }
+        return false;
+      }
+  
+      if (limpio.indexOf("play") !== -1 || limpio.indexOf("reproduc") !== -1 || limpio.indexOf("continua") !== -1 || limpio.indexOf("entra") !== -1) {
+        pulsar(["btn-play"]);
+      } else if (limpio.indexOf("paus") !== -1) {
+        pulsar(["btn-pause"]);
+      } else if (limpio.indexOf("deten") !== -1 || limpio.indexOf("stop") !== -1 || limpio.indexOf("para") !== -1) {
+        pulsar(["btn-stop"]);
+      } else if (limpio.indexOf("siguient") !== -1 || limpio.indexOf("pasa") !== -1 || limpio.indexOf("otra") !== -1) {
+        if (!pulsar(["btn-play-next-queue"])) {
+          pulsar(["btn-random-now"]);
+        }
+      } else if (limpio.indexOf("sube") !== -1 && limpio.indexOf("tono") !== -1) {
+        pulsar(["btn-pitch-up"]);
+      } else if (limpio.indexOf("baja") !== -1 && limpio.indexOf("tono") !== -1) {
+        pulsar(["btn-pitch-down"]);
+      } else if (limpio.indexOf("original") !== -1 || limpio.indexOf("orig") !== -1) {
+        pulsar(["btn-pitch-reset"]);
+      }
+    };
   </script>
 
   <script src="app.min.js"></script>
