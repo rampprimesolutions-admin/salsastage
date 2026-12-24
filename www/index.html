@@ -1205,8 +1205,10 @@
           <button id="btn-voice" class="amber" type="button">🎤 ESCUCHAR VOZ</button>
           <button id="btn-handsfree" type="button">MANOS LIBRES: OFF</button>
         </div>
-        <span id="voice-led" class="voice-led" aria-hidden="true"></span>
-        <div id="voice-status" class="voice-status">Listo para comandos de voz</div>
+        <div class="voice-status-wrap">
+          <span id="voice-led" class="voice-led" aria-hidden="true"></span>
+          <div id="voice-status" class="voice-status">Listo para comandos de voz</div>
+        </div>
       </aside>
     </main>
   </div>
@@ -1583,12 +1585,20 @@
   </script>
 
   <script>
-    window.onNativeVoiceState = function (escuchando) {
-      var led = document.getElementById("voice-led");
-      var status = document.getElementById("voice-status");
-      if (led) led.classList.toggle("is-listening", Boolean(escuchando));
-      if (status && escuchando) status.textContent = "Escuchando en silencio...";
-    };
+    <script>
+      window.onNativeVoiceState = function (escuchando) {
+        var led = document.getElementById("voice-led");
+        var status = document.getElementById("voice-status");
+        if (led) led.classList.toggle("is-listening", Boolean(escuchando));
+        if (status && escuchando) status.textContent = "Escuchando en silencio...";
+      };
+    
+      window.onNativeVoiceError = function (codigo) {
+        window.onNativeVoiceState(false);
+        var status = document.getElementById("voice-status");
+        if (status) status.textContent = "Error voz Android: " + codigo;
+      };
+    </script>
   
     window.onNativeVoiceResult = function (texto) {
       window.onNativeVoiceState(false);
