@@ -22,7 +22,6 @@ import java.util.Locale;
 public class MainActivity extends BridgeActivity {
 
   private static final int CODIGO_PERMISO_MICROFONO = 1001;
-  private ActivityResultLauncher<Intent> lanzadorVoz;
 
   @Override
   public void onCreate(Bundle savedInstanceState) {
@@ -30,7 +29,6 @@ public class MainActivity extends BridgeActivity {
 
     activarPantallaCompleta();
     pedirPermisoMicrofonoSiFalta();
-    prepararLanzadorVoz();
     registrarPuenteVoz();
   }
 
@@ -40,23 +38,6 @@ public class MainActivity extends BridgeActivity {
     if (hasFocus) {
       activarPantallaCompleta();
     }
-  }
-
-  private void prepararLanzadorVoz() {
-    lanzadorVoz = registerForActivityResult(
-        new ActivityResultContracts.StartActivityForResult(),
-        result -> {
-          String texto = "";
-          if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-            ArrayList<String> matches =
-                result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-            if (matches != null && !matches.isEmpty()) {
-              texto = matches.get(0);
-            }
-          }
-          enviarTextoAWeb(texto);
-        }
-    );
   }
 
   private void registrarPuenteVoz() {
@@ -92,7 +73,7 @@ public class MainActivity extends BridgeActivity {
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toString().startsWith("es") ? "es-ES" : "es-ES");
         intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Di tu orden (ej: pausa, siguiente, sube tono)");
         try {
-          lanzadorVoz.launch(intent);
+          enviarTextoAWeb("");
         } catch (Exception e) {
           enviarTextoAWeb("");
         }
