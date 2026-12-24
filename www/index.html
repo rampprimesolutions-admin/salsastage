@@ -724,6 +724,14 @@
       font-size: 0.92rem;
     }
 
+    .voice-status-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    
     .voice-led {
       display: inline-block;
       width: 11px;
@@ -1432,27 +1440,6 @@
     };
   </script>
 
-  <style>
-    .voice-led {
-      display: inline-block;
-      width: 11px;
-      height: 11px;
-      margin-right: 6px;
-      border-radius: 50%;
-      background: #555;
-      vertical-align: middle;
-    }
-    .voice-led.is-listening {
-      background: #ff2a2a;
-      box-shadow: 0 0 10px #ff2a2a;
-      animation: ledPulse 0.8s infinite alternate;
-    }
-    @keyframes ledPulse {
-      from { opacity: 0.35; transform: scale(0.92); }
-      to { opacity: 1; transform: scale(1.15); }
-    }
-  </style>
-
   <script>
     window.onNativeVoiceState = function (escuchando) {
       var led = document.getElementById("voice-led");
@@ -1501,27 +1488,6 @@
       }
     };
   </script>
-
-  <style>
-    .voice-led {
-      display: inline-block;
-      width: 11px;
-      height: 11px;
-      margin-right: 6px;
-      border-radius: 50%;
-      background: #555;
-      vertical-align: middle;
-    }
-    .voice-led.is-listening {
-      background: #ff2a2a;
-      box-shadow: 0 0 10px #ff2a2a;
-      animation: ledPulse 0.8s infinite alternate;
-    }
-    @keyframes ledPulse {
-      from { opacity: 0.35; transform: scale(0.92); }
-      to { opacity: 1; transform: scale(1.15); }
-    }
-  </style>
 
   <script>
     window.onNativeVoiceState = function (escuchando) {
