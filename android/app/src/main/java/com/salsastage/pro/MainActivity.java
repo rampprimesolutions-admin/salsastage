@@ -168,7 +168,8 @@ public class MainActivity extends BridgeActivity {
         }
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toString().startsWith("es") ? "es-ES" : "es-ES");
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag());
+        intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Di tu orden (ej: pausa, siguiente, sube tono)");
         try {
           if (reconocedorSilencioso == null) {
@@ -176,18 +177,22 @@ public class MainActivity extends BridgeActivity {
           }
           if (reconocedorSilencioso != null) {
             if (escuchandoSilencio) {
-              reconocedorSilencioso.stopListening();
+              reconocedorSilencioso.cancel();
+              escuchandoSilencio = false;
+              enviarEstadoVoz(false);
+              return;
             }
+            escuchandoSilencio = true;
             enviarEstadoVoz(true);
             reconocedorSilencioso.startListening(intent);
           } else {
+            escuchandoSilencio = false;
             enviarEstadoVoz(false);
             enviarTextoAWeb("");
           }
         } catch (Exception e) {
           escuchandoSilencio = false;
           enviarEstadoVoz(false);
-          enviarTextoAWeb("");
         }
       });
     }
