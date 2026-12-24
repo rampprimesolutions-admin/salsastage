@@ -134,8 +134,22 @@ private void enviarEstadoVoz(boolean escuchando) {
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toString().startsWith("es") ? "es-ES" : "es-ES");
         intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Di tu orden (ej: pausa, siguiente, sube tono)");
         try {
-          enviarTextoAWeb("");
+          if (reconocedorSilencioso == null) {
+            prepararReconocedorSilencioso();
+          }
+          if (reconocedorSilencioso != null) {
+            if (escuchandoSilencio) {
+              reconocedorSilencioso.stopListening();
+            }
+            enviarEstadoVoz(true);
+            reconocedorSilencioso.startListening(intent);
+          } else {
+            enviarEstadoVoz(false);
+            enviarTextoAWeb("");
+          }
         } catch (Exception e) {
+          escuchandoSilencio = false;
+          enviarEstadoVoz(false);
           enviarTextoAWeb("");
         }
       });
