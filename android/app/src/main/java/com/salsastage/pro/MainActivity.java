@@ -89,7 +89,7 @@ public class MainActivity extends BridgeActivity {
       @Override public void onError(int error) {
         escuchandoSilencio = false;
         enviarEstadoVoz(false);
-        enviarErrorVoz(error);
+        enviarMensajeErrorVoz(describirErrorVoz(error));
       }
       @Override public void onResults(Bundle results) {
         escuchandoSilencio = false;
@@ -122,6 +122,34 @@ public class MainActivity extends BridgeActivity {
   
   private void enviarErrorVoz(int codigo) {
     String js = "window.onNativeVoiceError && window.onNativeVoiceError(" + codigo + ");";
+    runOnUiThread(() -> {
+      if (getBridge() != null && getBridge().getWebView() != null) {
+        getBridge().getWebView().evaluateJavascript(js, null);
+      }
+    });
+  }
+
+  private String describirErrorVoz(int codigo) {
+    if (codigo == SpeechRecognizer.ERROR_NETWORK || codigo == SpeechRecognizer.ERROR_NETWORK_TIMEOUT) {
+      return "Sin internet o red lenta para voz";
+    }
+    if (codigo == SpeechRecognizer.ERROR_NO_MATCH || codigo == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+      return "No se escucho palabra clara (reintenta)";
+    }
+    if (codigo == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) {
+      return "El microfono de voz estaba ocupado";
+    }
+    if (codigo == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
+      return "Falta permiso de microfono";
+    }
+    return "Fallo de voz codigo " + codigo;
+  }
+  
+  private void enviarMensajeErrorVoz(String mensaje) {
+    String seguro = mensaje.replace("\\", "\\\\").replace("\"", "\\\"");
+    String js = "window.onNativeVoiceState && window.onNativeVoiceState(false);"
+              + "var s=document.getElementById('voice-status');"
+              + "if(s){s.textContent=\"" + seguro + "\";}";
     runOnUiThread(() -> {
       if (getBridge() != null && getBridge().getWebView() != null) {
         getBridge().getWebView().evaluateJavascript(js, null);
