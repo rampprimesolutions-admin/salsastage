@@ -23,6 +23,9 @@ public class MainActivity extends BridgeActivity {
 
   private static final int CODIGO_PERMISO_MICROFONO = 1001;
 
+  private SpeechRecognizer reconocedorSilencioso;
+  private boolean escuchandoSilencio = false;
+
   @Override
   public void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
@@ -42,6 +45,7 @@ public class MainActivity extends BridgeActivity {
 
   private void registrarPuenteVoz() {
     // AQUÍ SE REGISTRA EL PUENTE: dentro de onCreate, usando runOnUiThread
+    prepararReconocedorSilencioso();
     runOnUiThread(() -> {
       if (getBridge() != null && getBridge().getWebView() != null) {
         getBridge().getWebView().addJavascriptInterface(new PuenteVoz(), "SalsaVoice");
@@ -58,6 +62,63 @@ public class MainActivity extends BridgeActivity {
       }
     });
   }
+
+  private void prepararReconocedorSilencioso() {
+  runOnUiThread(() -> {
+    if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+      enviarEstadoVoz(false);
+      return;
+    }
+    if (reconocedorSilencioso != null) {
+      reconocedorSilencioso.destroy();
+    }
+    reconocedorSilencioso = SpeechRecognizer.createSpeechRecognizer(this);
+    reconocedorSilencioso.setRecognitionListener(new RecognitionListener() {
+      @Override public void onReadyForSpeech(Bundle params) {
+        escuchandoSilencio = true;
+        enviarEstadoVoz(true);
+      }
+      @Override public void onBeginningOfSpeech() {
+        escuchandoSilencio = true;
+        enviarEstadoVoz(true);
+      }
+      @Override public void onEndOfSpeech() {
+        escuchandoSilencio = false;
+        enviarEstadoVoz(false);
+      }
+      @Override public void onError(int error) {
+        escuchandoSilencio = false;
+        enviarEstadoVoz(false);
+        enviarTextoAWeb("");
+      }
+      @Override public void onResults(Bundle results) {
+        escuchandoSilencio = false;
+        enviarEstadoVoz(false);
+        String texto = "";
+        if (results != null) {
+          ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+          if (matches != null && !matches.isEmpty()) {
+            texto = matches.get(0);
+          }
+        }
+        enviarTextoAWeb(texto);
+      }
+      @Override public void onRmsChanged(float rmsdB) {}
+      @Override public void onBufferReceived(byte[] buffer) {}
+      @Override public void onPartialResults(Bundle partialResults) {}
+      @Override public void onEvent(int eventType, Bundle params) {}
+    });
+  });
+}
+
+private void enviarEstadoVoz(boolean escuchando) {
+  String js = "window.onNativeVoiceState && window.onNativeVoiceState(" + escuchando + ");";
+  runOnUiThread(() -> {
+    if (getBridge() != null && getBridge().getWebView() != null) {
+      getBridge().getWebView().evaluateJavascript(js, null);
+    }
+  });
+}
 
   public class PuenteVoz {
     @JavascriptInterface
