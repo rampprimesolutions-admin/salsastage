@@ -158,12 +158,18 @@ public class MainActivity extends BridgeActivity {
   }
 
   public class PuenteVoz {
-    @JavascriptInterface
+@JavascriptInterface
     public void iniciarEscucha() {
+      enviarMensajeErrorVoz("1. Toqué el botón (llegó a Java)");
       runOnUiThread(() -> {
         if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO)
             != PackageManager.PERMISSION_GRANTED) {
+          enviarMensajeErrorVoz("2. Falta permiso de micrófono");
           pedirPermisoMicrofonoSiFalta();
+          return;
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(MainActivity.this)) {
+          enviarMensajeErrorVoz("2. Este móvil no tiene servicio de voz disponible");
           return;
         }
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
@@ -177,22 +183,25 @@ public class MainActivity extends BridgeActivity {
           }
           if (reconocedorSilencioso != null) {
             if (escuchandoSilencio) {
-              reconocedorSilencioso.cancel();
+              reconocedorSilencio.cancel();
               escuchandoSilencio = false;
               enviarEstadoVoz(false);
+              enviarMensajeErrorVoz("3. Escucha cancelada por usuario");
               return;
             }
             escuchandoSilencio = true;
             enviarEstadoVoz(true);
+            enviarMensajeErrorVoz("4. Iniciando escucha nativa...");
             reconocedorSilencioso.startListening(intent);
           } else {
             escuchandoSilencio = false;
             enviarEstadoVoz(false);
-            enviarTextoAWeb("");
+            enviarMensajeErrorVoz("3. reconocedorSilencioso es NULL");
           }
         } catch (Exception e) {
           escuchandoSilencio = false;
           enviarEstadoVoz(false);
+          enviarMensajeErrorVoz("Error Java: " + e.getMessage());
         }
       });
     }
