@@ -183,7 +183,7 @@ public class MainActivity extends BridgeActivity {
           }
           if (reconocedorSilencioso != null) {
             if (escuchandoSilencio) {
-              reconocedorSilencio.cancel();
+              reconocedorSilencioso.cancel();
               escuchandoSilencio = false;
               enviarEstadoVoz(false);
               enviarMensajeErrorVoz("3. Escucha cancelada por usuario");
