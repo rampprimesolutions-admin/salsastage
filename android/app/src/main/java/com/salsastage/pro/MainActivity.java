@@ -73,7 +73,14 @@ private void prepararReconocedorSilencioso() {
       if (reconocedorSilencioso != null) {
         reconocedorSilencioso.destroy();
       }
-      reconocedorSilencioso = SpeechRecognizer.createSpeechRecognizer(this);
+      android.content.ComponentName componenteVoz = buscarServicioReconocimiento();
+      if (componenteVoz != null) {
+        enviarMensajeErrorVoz("Motor voz: " + componenteVoz.getPackageName());
+        reconocedorSilencioso = SpeechRecognizer.createSpeechRecognizer(this, componenteVoz);
+      } else {
+        enviarMensajeErrorVoz("Motor voz: por defecto");
+        reconocedorSilencioso = SpeechRecognizer.createSpeechRecognizer(this);
+      }
       reconocedorSilencioso.setRecognitionListener(new RecognitionListener() {
         @Override public void onReadyForSpeech(Bundle params) {
           escuchandoSilencio = true;
@@ -119,6 +126,25 @@ private void prepararReconocedorSilencioso() {
         @Override public void onEvent(int eventType, Bundle params) {}
       });
     });
+  }
+
+  private android.content.ComponentName buscarServicioReconocimiento() {
+    android.content.pm.PackageManager pm = getPackageManager();
+    Intent serviceIntent = new Intent(android.speech.RecognitionService.SERVICE_INTERFACE);
+    java.util.List<android.content.pm.ResolveInfo> servicios = pm.queryIntentServices(serviceIntent, 0);
+    if (servicios == null || servicios.isEmpty()) {
+      return null;
+    }
+    for (android.content.pm.ResolveInfo info : servicios) {
+      if (info.serviceInfo != null && "com.google.android.googlequicksearchbox".equals(info.serviceInfo.packageName)) {
+        return new android.content.ComponentName(info.serviceInfo.packageName, info.serviceInfo.name);
+      }
+    }
+    android.content.pm.ResolveInfo primero = servicios.get(0);
+    if (primero.serviceInfo != null) {
+      return new android.content.ComponentName(primero.serviceInfo.packageName, primero.serviceInfo.name);
+    }
+    return null;
   }
 
   private void enviarEstadoVoz(boolean escuchando) {
