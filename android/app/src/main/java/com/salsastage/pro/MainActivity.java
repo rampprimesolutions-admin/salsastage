@@ -147,8 +147,7 @@ public class MainActivity extends BridgeActivity {
   
   private void enviarMensajeErrorVoz(String mensaje) {
     String seguro = mensaje.replace("\\", "\\\\").replace("\"", "\\\"");
-    String js = "window.onNativeVoiceState && window.onNativeVoiceState(false);"
-              + "var s=document.getElementById('voice-status');"
+    String js = "var s=document.getElementById('voice-status');"
               + "if(s){s.textContent=\"" + seguro + "\";}";
     runOnUiThread(() -> {
       if (getBridge() != null && getBridge().getWebView() != null) {
