@@ -63,53 +63,63 @@ public class MainActivity extends BridgeActivity {
     });
   }
 
-  private void prepararReconocedorSilencioso() {
-  runOnUiThread(() -> {
-    if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-      enviarEstadoVoz(false);
-      return;
-    }
-    if (reconocedorSilencioso != null) {
-      reconocedorSilencioso.destroy();
-    }
-    reconocedorSilencioso = SpeechRecognizer.createSpeechRecognizer(this);
-    reconocedorSilencioso.setRecognitionListener(new RecognitionListener() {
-      @Override public void onReadyForSpeech(Bundle params) {
-        escuchandoSilencio = true;
-        enviarEstadoVoz(true);
-      }
-      @Override public void onBeginningOfSpeech() {
-        escuchandoSilencio = true;
-        enviarEstadoVoz(true);
-      }
-      @Override public void onEndOfSpeech() {
-        escuchandoSilencio = false;
+private void prepararReconocedorSilencioso() {
+    runOnUiThread(() -> {
+      if (!SpeechRecognizer.isRecognitionAvailable(this)) {
         enviarEstadoVoz(false);
+        enviarMensajeErrorVoz("SpeechRecognizer no disponible");
+        return;
       }
-      @Override public void onError(int error) {
-        escuchandoSilencio = false;
-        enviarEstadoVoz(false);
-        enviarMensajeErrorVoz(describirErrorVoz(error));
+      if (reconocedorSilencioso != null) {
+        reconocedorSilencioso.destroy();
       }
-      @Override public void onResults(Bundle results) {
-        escuchandoSilencio = false;
-        enviarEstadoVoz(false);
-        String texto = "";
-        if (results != null) {
-          ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-          if (matches != null && !matches.isEmpty()) {
-            texto = matches.get(0);
+      reconocedorSilencioso = SpeechRecognizer.createSpeechRecognizer(this);
+      reconocedorSilencioso.setRecognitionListener(new RecognitionListener() {
+        @Override public void onReadyForSpeech(Bundle params) {
+          escuchandoSilencio = true;
+          enviarEstadoVoz(true);
+          enviarMensajeErrorVoz("5. Listo para hablar...");
+        }
+        @Override public void onBeginningOfSpeech() {
+          escuchandoSilencio = true;
+          enviarEstadoVoz(true);
+          enviarMensajeErrorVoz("6. Detecté tu voz...");
+        }
+        @Override public void onEndOfSpeech() {
+          enviarMensajeErrorVoz("7. Fin de voz, procesando...");
+        }
+        @Override public void onError(int error) {
+          escuchandoSilencio = false;
+          enviarEstadoVoz(false);
+          enviarMensajeErrorVoz("Error " + error + ": " + describirErrorVoz(error));
+        }
+        @Override public void onResults(Bundle results) {
+          escuchandoSilencio = false;
+          enviarEstadoVoz(false);
+          String texto = "";
+          if (results != null) {
+            ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+            if (matches != null && !matches.isEmpty()) {
+              texto = matches.get(0);
+            }
+          }
+          enviarMensajeErrorVoz("8. Resultado: " + texto);
+          enviarTextoAWeb(texto);
+        }
+        @Override public void onRmsChanged(float rmsdB) {}
+        @Override public void onBufferReceived(byte[] buffer) {}
+        @Override public void onPartialResults(Bundle partialResults) {
+          if (partialResults != null) {
+            ArrayList<String> p = partialResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+            if (p != null && !p.isEmpty()) {
+              enviarMensajeErrorVoz("Parcial: " + p.get(0));
+            }
           }
         }
-        enviarTextoAWeb(texto);
-      }
-      @Override public void onRmsChanged(float rmsdB) {}
-      @Override public void onBufferReceived(byte[] buffer) {}
-      @Override public void onPartialResults(Bundle partialResults) {}
-      @Override public void onEvent(int eventType, Bundle params) {}
+        @Override public void onEvent(int eventType, Bundle params) {}
+      });
     });
-  });
-}
+  }
 
   private void enviarEstadoVoz(boolean escuchando) {
     String js = "window.onNativeVoiceState && window.onNativeVoiceState(" + escuchando + ");";
